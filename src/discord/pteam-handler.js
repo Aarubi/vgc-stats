@@ -31,13 +31,12 @@ async function loadTeams(sheetName = TEAMS_SHEET_NAME) {
   }
 
   const loadPromise = (async () => {
-    const { googleSheetsApiKey, googleSheetId } = getBotConfig();
-    if (!googleSheetsApiKey || !googleSheetId) {
-      throw new Error('Missing GOOGLE_SHEETS_API_KEY or GOOGLE_SHEET_ID');
+    const { googleSheetId } = getBotConfig();
+    if (!googleSheetId) {
+      throw new Error('Missing GOOGLE_SHEET_ID');
     }
 
     const teams = await getTeams({
-      apiKey: googleSheetsApiKey,
       sheetId: googleSheetId,
       sheetName
     });
@@ -99,7 +98,8 @@ function getTeamReply(team, teams, filters) {
 
 export async function warmPteamCache() {
   try {
-    await loadTeams();
+    const teams = await loadTeams();
+    console.log(`Cache de times preparado: ${teams.length} times`);
   } catch (error) {
     logSheetsError('Erro ao preparar o cache de times:', error);
   }
