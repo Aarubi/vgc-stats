@@ -6,7 +6,7 @@ Bot em JavaScript para Discord que consulta a PokéAPI e exibe informações de 
 
 Use Node.js 22 ou superior. Instale as dependências com `npm ci` e copie `.env.example` para `.env`.
 
-Preencha `DISCORD_TOKEN`, `CLIENT_ID` e `GUILD_ID` para trabalhar com o servidor de testes. Para usar `/pteam`, preencha também `GOOGLE_SHEETS_API_KEY` e `GOOGLE_SHEET_ID`. Restrinja a chave à API do Google Sheets e proteja o arquivo local com `chmod 600 .env`.
+Preencha `DISCORD_TOKEN`, `CLIENT_ID` e `GUILD_ID` para trabalhar com o servidor de testes. Para usar `/pteam`, preencha também `GOOGLE_SHEET_ID` com o ID da planilha já compartilhada para leitura pública. O bot consulta o CSV da aba `Champions M-C` pela interface Google Visualization, sem chave de API nem conta de faturamento. Proteja o arquivo local com `chmod 600 .env`.
 
 | Comando | Quando usar |
 | --- | --- |
@@ -14,6 +14,19 @@ Preencha `DISCORD_TOKEN`, `CLIENT_ID` e `GUILD_ID` para trabalhar com o servidor
 | `npm run deploy-commands` | Registrar os comandos apenas no servidor de testes definido por `GUILD_ID`. |
 | `npm test` | Rodar os testes locais. |
 | `npm run audit` | Auditar as dependências usadas em produção. |
+
+## Docker local
+
+Com o Docker Desktop ou Docker Engine em execução e o `.env` preenchido na raiz, execute:
+
+```bash
+docker compose up -d --build
+docker compose logs -f bot
+```
+
+O Compose mantém o bot ativo e reinicia o container após falhas ou reinicializações do Docker, exceto quando ele tiver sido parado explicitamente. O bot não precisa publicar portas. O `.env` não é incluído na imagem; somente `DISCORD_TOKEN` e `GOOGLE_SHEET_ID` são repassados ao container.
+
+Para parar, use `docker compose down`. Para iniciar novamente, use `docker compose up -d`. Mantenha o Docker e o computador ligados para que o bot permaneça disponível.
 
 ## Deploy
 
@@ -23,9 +36,9 @@ Quando publicar ou mudar as definições dos comandos, integre a versão em `mai
 
 ## Execução em produção
 
-O bot roda diretamente no Node.js e dispensa uma etapa de build. Na hospedagem, instale as dependências com `npm ci --omit=dev`, configure `DISCORD_TOKEN` e as variáveis do Google Sheets para `/pteam`, e use `npm start` para iniciar o processo. A inicialização conecta o bot ao Discord pelo Gateway. O registro dos comandos é uma etapa separada do deploy.
+O bot roda diretamente no Node.js e dispensa uma etapa de build. Na hospedagem, instale as dependências com `npm ci --omit=dev`, configure `DISCORD_TOKEN` e `GOOGLE_SHEET_ID` para `/pteam`, e use `npm start` para iniciar o processo. A inicialização conecta o bot ao Discord pelo Gateway. O registro dos comandos é uma etapa separada do deploy.
 
-Na Discloud, cadastre `DISCORD_TOKEN`, `GOOGLE_SHEETS_API_KEY` e `GOOGLE_SHEET_ID` nas variáveis da aplicação. O `discloud.config` define a inicialização do bot a partir de `src/index.js`. O `.discloudignore` exclui arquivos locais de configuração nos envios que respeitam essa lista.
+Na Discloud, cadastre `DISCORD_TOKEN` e `GOOGLE_SHEET_ID` nas variáveis da aplicação. O `discloud.config` define a inicialização do bot a partir de `src/index.js`. O `.discloudignore` exclui arquivos locais de configuração nos envios que respeitam essa lista.
 
 Com a revisão que você vai publicar em `HEAD`, gere o ZIP na raiz do repositório e envie-o em **Commit → Novo commit** no painel do app existente.
 

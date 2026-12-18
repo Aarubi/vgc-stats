@@ -1,0 +1,13 @@
+services:
+  bot:
+    build: .
+    restart: unless-stopped
+    init: true
+    environment:
+      DISCORD_TOKEN: ${DISCORD_TOKEN:?Configure DISCORD_TOKEN em .env}
+      GOOGLE_SHEET_ID: ${GOOGLE_SHEET_ID:?Configure GOOGLE_SHEET_ID em .env}
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

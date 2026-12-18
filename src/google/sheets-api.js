@@ -1,6 +1,7 @@
 import axios from 'axios';
+import { parse } from 'csv-parse/sync';
 
-const SHEETS_API_URL = 'https://sheets.googleapis.com/v4/spreadsheets';
+const SHEETS_URL = 'https://docs.google.com/spreadsheets/d';
 const REQUEST_TIMEOUT_MS = 10_000;
 const MAX_RESPONSE_SIZE = 10 * 1024 * 1024;
 const TEAMS_SHEET_NAME = 'Champions M-C';
@@ -48,17 +49,30 @@ function parseTeamRows(rows) {
     .filter((team) => team.id && team.pokemon.length > 0);
 }
 
-export async function getTeams({ apiKey, sheetId, sheetName = TEAMS_SHEET_NAME }) {
-  const range = encodeURIComponent(`'${sheetName}'!A:AZ`);
-  const response = await axios.get(`${SHEETS_API_URL}/${sheetId}/values/${range}`, {
-    headers: { 'x-goog-api-key': apiKey },
+export function parseTeamsCsv(csv) {
+  const rows = parse(csv, { bom: true, relax_column_count: true });
+  return parseTeamRows(rows);
+}
+
+export async function getTeams({ sheetId, sheetName = TEAMS_SHEET_NAME }) {
+  if (!/^[A-Za-z0-9_-]+$/.test(sheetId ?? '')) {
+    throw new Error('Invalid GOOGLE_SHEET_ID');
+  }
+
+  const response = await axios.get(`${SHEETS_URL}/${sheetId}/gviz/tq`, {
+    params: { sheet: sheetName, range: 'A:AZ', headers: 0, tqx: 'out:csv' },
+    responseType: 'text',
     maxRedirects: 0,
     timeout: REQUEST_TIMEOUT_MS,
     maxContentLength: MAX_RESPONSE_SIZE,
     maxBodyLength: MAX_RESPONSE_SIZE
   });
 
-  return parseTeamRows(response.data.values || []);
+  if (!response.headers['content-type']?.startsWith('text/csv')) {
+    throw new Error('Google Sheet did not return CSV; check public read access');
+  }
+
+  return parseTeamsCsv(response.data);
 }
 
 export { FEATURED_TEAMS_SHEET_NAME, TEAMS_SHEET_NAME, parseTeamRows };

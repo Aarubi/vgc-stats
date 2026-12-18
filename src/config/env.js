@@ -7,7 +7,6 @@ export function getBotConfig() {
 
   return {
     token,
-    googleSheetsApiKey: process.env.GOOGLE_SHEETS_API_KEY,
     googleSheetId: process.env.GOOGLE_SHEET_ID
   };
 }
